@@ -19,7 +19,7 @@ import { useRouter } from 'expo-router';
 import useApi from '../../hooks/useApi';
 import CategoryPill from '../../components/destinations/CategoryPill';
 import DestinoCard from '../../components/destinations/DestinoCard';
-import { getCurrentIp, setCustomIp, resetToDefaultIp, DEFAULT_LOCAL_IP } from '../../config';
+import { getCurrentIp, setCustomIp, resetToDefaultIp, DEFAULT_SERVER_URL } from '../../config';
 
 const CATEGORIES = [
   'Todos',
@@ -46,7 +46,7 @@ export default function ExploreScreen({ navigation }) {
 
   const handleSaveIp = async () => {
     if (!tempIp.trim()) {
-      Alert.alert('IP requerida', 'Por favor ingresa la IP de tu laptop.');
+      Alert.alert('Servidor requerido', 'Ingresa la URL de Render o la IP local de tu laptop.');
       return;
     }
     await setCustomIp(tempIp.trim());
@@ -56,7 +56,7 @@ export default function ExploreScreen({ navigation }) {
 
   const handleResetIp = async () => {
     await resetToDefaultIp();
-    setTempIp(DEFAULT_LOCAL_IP);
+    setTempIp(DEFAULT_SERVER_URL);
     setShowIpModal(false);
     refetch();
   };
@@ -206,7 +206,7 @@ export default function ExploreScreen({ navigation }) {
           >
             <Ionicons name="settings-outline" size={16} color="#0F766E" style={{ marginRight: 6 }} />
             <Text style={styles.changeIpBtnSecondaryText}>
-              Cambiar IP ({getCurrentIp()})
+              Cambiar servidor ({getCurrentIp()})
             </Text>
           </TouchableOpacity>
         </View>
@@ -254,17 +254,17 @@ export default function ExploreScreen({ navigation }) {
           <View style={styles.modalCard}>
             <View style={styles.modalHeader}>
               <Ionicons name="hardware-chip-outline" size={24} color="#0F766E" />
-              <Text style={styles.modalTitle}>Configurar IP del Servidor</Text>
+              <Text style={styles.modalTitle}>Configurar servidor</Text>
             </View>
             <Text style={styles.modalDesc}>
-              Escribe la dirección IPv4 de tu laptop según &apos;ipconfig&apos; (ej. 172.18.28.183 o la que te dé tu Wi-Fi / Hotspot):
+              Pega la URL HTTPS de Render o escribe la IPv4 de tu laptop para desarrollo local.
             </Text>
 
             <TextInput
               style={styles.modalInput}
               value={tempIp}
               onChangeText={setTempIp}
-              placeholder="Ej: 172.18.28.183"
+              placeholder="https://tu-api.onrender.com o 192.168.1.10"
               placeholderTextColor="#94A3B8"
               autoCapitalize="none"
               autoCorrect={false}
@@ -283,7 +283,7 @@ export default function ExploreScreen({ navigation }) {
                 style={styles.resetIpBtn}
                 onPress={handleResetIp}
               >
-                <Text style={styles.resetIpBtnText}>Restablecer predeterminada</Text>
+                <Text style={styles.resetIpBtnText}>Conectar a Render</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
