@@ -1,54 +1,51 @@
 # Entregables de Esther Daza · Aplicación Móvil (EC4)
 **Proyecto:** TourLocal Móvil (`tourlocalAppmovil`)  
 **Integrante:** Esther Daza (`CrisDaz`)  
-**Módulos a cargo:** Exploración de destinos, Detalle de lugar, Guardados y Funcionalidad Especial de Mapa con librería nativa.
+**API en Producción (Render + Supabase PostgreSQL):** `https://tourlocal.onrender.com`  
+**Fecha de verificación en vivo:** 03/12/2026  
 
 ---
 
 ## 1. Módulos y Componentes Implementados (Módulo Esther)
 
-| Archivo / Componente | Responsabilidad | Características técnicas |
+| Archivo / Componente | Responsabilidad | Mejoras y compatibilidad EC4 (Render + Supabase) |
 |:---|:---|:---|
-| `src/screens/explore/ExploreScreen.js` | Pantalla principal de exploración | Buscador en vivo, selector de categorías (P01), consumo de API con `useApi`, Pull-to-Refresh y modal dinámico de configuración de IP. |
-| `src/screens/explore/PlaceDetailScreen.js` | Detalle completo de destino | Hero image, información turística, guía asignado verificado, guardado en favoritos y contenedor de mapa interactivo (P02). |
-| `src/screens/explore/SavedScreen.js` | Gestión de lugares guardados | Lista de favoritos sincronizada con el backend (`/api/guardados`). |
-| `src/components/destinations/DestinationMapCard.js` | **Funcionalidad Especial: Mapa con Librería** | **Migrado a la librería nativa `react-native-maps`** (`<MapView>`, `<Marker>`, `<Callout>`), con gestos de zoom, controles de vista satelital/estándar y recentrado. |
-| `src/components/destinations/CategoryPill.js` | Píldora de categoría | Componente táctil reutilizable para filtrado de destinos. |
-| `src/components/destinations/DestinoCard.js` | Tarjeta de destino | Vista de catálogo con imagen, calificación, precio y ubicación. |
+| `src/screens/explore/ExploreScreen.js` | Pantalla principal de exploración | Buscador en vivo, filtros por categoría (`P01`), consumo de API con `useApi`, Pull-to-Refresh, estado de error con `Reintentar` y acceso al modal de servidor (`https://tourlocal.onrender.com`). |
+| `src/screens/explore/PlaceDetailScreen.js` | Detalle completo de destino (`P02`) | Usa `getApiBaseUrlAsync()` para favoritos (`/api/guardados`), muestra correctamente el nombre del guía desde PostgreSQL (`guide.nombre`), formatea `"Gratis"` sin anteponer `"Bs"`, e integra el mapa nativo. |
+| `src/screens/explore/SavedScreen.js` | Gestión de lugares guardados | Consulta `GET /api/guardados` y eliminación `DELETE /api/guardados/:id` usando `getApiBaseUrlAsync()` compatible con Render. |
+| `src/components/destinations/DestinationMapCard.js` | **Funcionalidad Especial: Mapa con Librería** | Integrado con **`react-native-maps`** (`<MapView>`, `<Marker>`, `<Callout>`), gestos de zoom/pan, cambio entre vista estándar e híbrida/satelital, botón de recentrado y visor web OpenStreetMap. |
+| `src/components/destinations/DestinoCard.js` | Tarjeta reutilizable de destino | Muestra imagen, categoría, calificación, reseñas y precio correctamente formateado (incluyendo `"Gratis"`). |
+| `src/components/destinations/CategoryPill.js` | Píldora de filtro por categoría | Componente táctil reutilizable con estado activo/inactivo. |
+| `src/hooks/useApi.js` | Hook centralizado de consumo HTTP | Resuelve dinámicamente la URL con `getApiBaseUrlAsync()`, maneja `loading`, `error`, `timeout` de 15s y cancelación segura con `AbortController`. |
 
 ---
 
-## 2. Mapa con Librería Oficial (`react-native-maps`)
+## 2. Evidencias Reales Ejecutadas contra la API Publicada (`https://tourlocal.onrender.com`)
 
-Para cumplir la observación del docente de **no utilizar enlaces por coordenadas externas (Linking)** y utilizar una **librería de mapas nativa**, se implementó:
+Pruebas ejecutadas en vivo contra el despliegue real en Render conectado a PostgreSQL (Supabase):
 
-* **Librería integrada:** `react-native-maps` (~1.x).
-* **Componente:** `<MapView>` interactivo embebido dentro de `PlaceDetailScreen.js`.
-* **Capacidades interactivas:**
-  1. **Gestos táctiles:** Soporte completo de pellizco para zoom (pinch-to-zoom) y desplazamiento (pan).
-  2. **Marcador nativo (`<Marker>`):** Pin localizado en las coordenadas reales del destino con etiqueta de nombre.
-  3. **Ventana de información (`<Callout>`):** Al pulsar el marcador se despliega un globo informativo con el nombre, ubicación y coordenadas precisas.
-  4. **Control de capas:** Botón flotante para alternar entre vista estándar de mapa y vista satelital / híbrida (`mapType: 'standard' | 'hybrid'`).
-  5. **Botón de recentrado:** Permite re-enfocar el destino seleccionado instantáneamente con animación suave.
-  6. **Fallback para Web:** Si se ejecuta en navegador web (`Platform.OS === 'web'`), renderiza un visor interactivo OpenStreetMap para evitar caídas.
-
----
-
-## 3. Pruebas Funcionales Asignadas a Esther en Móvil
-
-| ID | Caso de Prueba | Pasos en la App Móvil | Resultado Esperado | Resultado Obtenido | Estado |
-|:---|:---|:---|:---|:---|:---:|
-| **P01** | Consultar destinos por categoría | En `ExploreScreen`, pulsar la píldora «Históricos» o «Parques» | La lista se filtra reactivamente mostrando solo los destinos de esa categoría | Filtro reactivo instantáneo; muestra Tiwanaku y Calle de las Brujas | **✓ Aprobada** |
-| **P02** | Consultar detalle de destino | En el catálogo, pulsar sobre la tarjeta de «Letrero "LA PAZ"» | Se abre `PlaceDetailScreen` con fotos, precio, guía verificado y mapa | Carga completa del destino con guía oficial asignado y mapa interactivo | **✓ Aprobada** |
-| **P07** | Validación de categoría / parámetro | Petición con categoría no contemplada | La interfaz gestiona el estado vacío o error sin cierres inesperados | Mensaje amigable «No se encontraron destinos disponibles en esta categoría» | **✓ Aprobada** |
-| **P08** | Destino no existente | Consulta de ID de destino fuera de catálogo | La pantalla muestra estado controlado de error con botón para volver | Aviso «Error al cargar destino» sin pantalla rota | **✓ Aprobada** |
-| **P12** | Ubicación en el Mapa con Librería | Entrar a detalle de destino y bajar a «Ubicación y Mapa» | Se renderiza el mapa nativo de `react-native-maps` con pin interactivo y controles | Mapa interactivo visible con zoom, marcador y cambio satelital funcionando | **✓ Aprobada** |
+| ID | Prueba / Endpoint | Solicitud | Código HTTP | Resultado Obtenido (Real) | Estado |
+|:---|:---|:---|:---:|:---|:---:|
+| **HEALTH** | Estado de la API en Render | `GET https://tourlocal.onrender.com/api/health` | `200` | `{"status":"ok","message":"API de TourLocal funcionando"}` | ✓ |
+| **AUTH** | Inicio de sesión válido (usuario de prueba) | `POST https://tourlocal.onrender.com/api/users/login` (`sofia.martinez@gmail.com`) | `200` | Retorna perfil de `Sofía Martínez` (`id: "1"`, ciudad `La Paz, Bolivia`) | ✓ |
+| **AUTH-ERR** | Inicio de sesión con clave incorrecta | `POST https://tourlocal.onrender.com/api/users/login` | `401` | `{"error":"Correo o contraseña incorrectos"}` | ✓ |
+| **P01** | Buscar destinos por categoría | `GET https://tourlocal.onrender.com/api/destinos?categoria=Parques` | `200` | Arreglo JSON con destinos de categoría `Parques` (iniciando por `id: "1"`, `Letrero "LA PAZ"`) | ✓ |
+| **P02** | Visualizar detalle de destino | `GET https://tourlocal.onrender.com/api/destinos/1` | `200` | Objeto completo con `title: "Letrero \"LA PAZ\""`, `price: "Gratis"` y `guide: {"nombre":"Carlos Condori", ...}` | ✓ |
+| **P07** | Consultar categoría inválida (`400`) | `GET https://tourlocal.onrender.com/api/destinos?categoria=Invalida` | `400` | `{"error":"Categoría no válida"}` | ✓ |
+| **P08** | Consultar destino inexistente (`404`) | `GET https://tourlocal.onrender.com/api/destinos/999` | `404` | `{"error":"Destino no encontrado"}` | ✓ |
+| **HORARIOS** | Consulta de horarios disponibles | `GET https://tourlocal.onrender.com/api/horarios` | `200` | Arreglo JSON de franjas (`10:00 AM`, `11:30 AM`, `03:00 PM`, etc.) con cupos | ✓ |
+| **RESERVAS** | Consulta de historial de usuario | `GET https://tourlocal.onrender.com/api/reservas` (`X-User-Id: 1`) | `200` | Respuesta JSON correcta del historial persistido en PostgreSQL | ✓ |
+| **GUARDADOS** | Consulta de destinos guardados | `GET https://tourlocal.onrender.com/api/guardados` (`X-User-Id: 1`) | `200` | Respuesta JSON correcta desde tabla `saved_places` en Supabase | ✓ |
+| **P12** | Ubicación del destino en el mapa | `PlaceDetailScreen` → `DestinationMapCard` (`react-native-maps`) | UI OK | Mapa nativo renderizado con marcador en coordenadas de La Paz, Callout y controles de zoom/satélite | ✓ |
 
 ---
 
-## 4. Respeto al Trabajo del Equipo
+## 3. Mapa con Librería Oficial (`react-native-maps`)
 
-* Los módulos de autenticación y perfil (`LoginScreen`, `SignUpScreen`, `ProfileScreen`) pertenecen a **Valentina** y se mantuvieron intactos.
-* Los módulos de calendario, horarios y calificación (`ScheduleScreen`, `SlotCard`, `RateExperienceScreen`, `RatingBar`) pertenecen a **Naomi** y se mantuvieron intactos.
-* Los módulos de confirmación, historial y cancelación (`ConfirmReservationScreen`, `HistoryScreen`, `SuccessScreen`, `ReservationCard`) pertenecen a **Andrea** y se mantuvieron intactos.
-* La configuración de compilación de APK (`app.json`, `eas.json`) pertenece a **Naomi**.
+* **Librería:** `react-native-maps` (`^1.29.11`).
+* **Implementación en `src/components/destinations/DestinationMapCard.js`:**
+  - Hooks (`useRef`, `useState`) declarados antes del retorno condicional para cumplir las reglas de React.
+  - `<MapView>` nativo para Android/iOS con `<Marker>` y `<Callout>` personalizado.
+  - Botón para alternar entre mapa estándar e híbrido/satelital (`standard` / `hybrid`) y botón para recentrar el mapa (`animateToRegion`).
+  - `showsUserLocation={false}` para evitar alertas de permisos GPS no solicitados en Android.
+  - Visor interactivo OpenStreetMap cuando la app corre en plataforma web.

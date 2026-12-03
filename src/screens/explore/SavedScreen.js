@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { API_URL } from '../../config';
+import { getApiBaseUrlAsync } from '../../config';
 import { getSession } from '../../utils/storage';
 
 /**
@@ -34,8 +34,9 @@ export default function SavedScreen() {
       setError(null);
       const { user } = await getSession();
       const userId = user?.id || '1';
+      const baseUrl = await getApiBaseUrlAsync();
 
-      const res = await fetch(`${API_URL}/api/guardados`, {
+      const res = await fetch(`${baseUrl}/api/guardados`, {
         headers: {
           'Content-Type': 'application/json',
           'X-User-Id': String(userId),
@@ -81,8 +82,9 @@ export default function SavedScreen() {
             try {
               const { user } = await getSession();
               const userId = user?.id || '1';
+              const baseUrl = await getApiBaseUrlAsync();
 
-              const res = await fetch(`${API_URL}/api/guardados/${item.id}`, {
+              const res = await fetch(`${baseUrl}/api/guardados/${item.id}`, {
                 method: 'DELETE',
                 headers: {
                   'X-User-Id': String(userId),

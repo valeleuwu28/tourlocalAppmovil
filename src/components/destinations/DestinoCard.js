@@ -33,7 +33,12 @@ export default function DestinoCard({ destino, onPress }) {
   const displayName = title || name || 'Destino turístico';
   const displayRating = rating !== undefined ? Number(rating).toFixed(1) : '4.8';
   const displayReviews = reviews || '120';
-  const displayPrice = price ? (price.startsWith('Bs') ? price : `Bs ${price}`) : 'Bs 50';
+  const rawPrice = price ? String(price).trim() : '';
+  const displayPrice = rawPrice
+    ? rawPrice.toLowerCase().startsWith('bs') || rawPrice.toLowerCase() === 'gratis'
+      ? rawPrice
+      : `Bs ${rawPrice}`
+    : 'Bs 50';
 
   const defaultImageUrl =
     image && image.startsWith('http')

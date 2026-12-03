@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { API_URL } from '../../config';
+import { getApiBaseUrlAsync } from '../../config';
 import { getSession } from '../../utils/storage';
 import useApi from '../../hooks/useApi';
 import DestinationMapCard from '../../components/destinations/DestinationMapCard';
@@ -57,8 +57,9 @@ export default function PlaceDetailScreen({ navigation }) {
       try {
         const { user } = await getSession();
         const userId = user?.id || '1';
+        const baseUrl = await getApiBaseUrlAsync();
 
-        const res = await fetch(`${API_URL}/api/guardados/${destinoId}`, {
+        const res = await fetch(`${baseUrl}/api/guardados/${destinoId}`, {
           headers: { 'X-User-Id': String(userId) },
         });
         if (isMounted && res.ok) {
@@ -85,9 +86,10 @@ export default function PlaceDetailScreen({ navigation }) {
     try {
       const { user } = await getSession();
       const userId = user?.id || '1';
+      const baseUrl = await getApiBaseUrlAsync();
 
       if (isSaved) {
-        const res = await fetch(`${API_URL}/api/guardados/${destinoId}`, {
+        const res = await fetch(`${baseUrl}/api/guardados/${destinoId}`, {
           method: 'DELETE',
           headers: { 'X-User-Id': String(userId) },
         });
@@ -96,7 +98,7 @@ export default function PlaceDetailScreen({ navigation }) {
           Alert.alert('Guardados', 'Eliminado de tus lugares guardados');
         }
       } else {
-        const res = await fetch(`${API_URL}/api/guardados`, {
+        const res = await fetch(`${baseUrl}/api/guardados`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -159,10 +161,11 @@ export default function PlaceDetailScreen({ navigation }) {
   const displayName = destino?.title || destino?.name || 'Detalle del destino';
   const displayRating = destino?.rating ? Number(destino.rating).toFixed(1) : '4.8';
   const displayReviews = destino?.reviews || '120';
-  const displayPrice = destino?.price
-    ? destino.price.startsWith('Bs')
-      ? destino.price
-      : `Bs ${destino.price}`
+  const rawPrice = destino?.price ? String(destino.price).trim() : '';
+  const displayPrice = rawPrice
+    ? rawPrice.toLowerCase().startsWith('bs') || rawPrice.toLowerCase() === 'gratis'
+      ? rawPrice
+      : `Bs ${rawPrice}`
     : 'Bs 50';
 
   const defaultImageUrl =
@@ -288,9 +291,11 @@ export default function PlaceDetailScreen({ navigation }) {
                 <Ionicons name="person-circle" size={44} color="#0F766E" />
                 <View style={styles.guideInfo}>
                   <Text style={styles.guideName}>
-                    {guide.name || 'Guía Turístico Certificado'}
+                    {guide.nombre || guide.name || 'Guía Turístico Certificado'}
                   </Text>
-                  <Text style={styles.guideRole}>Guía oficial TourLocal</Text>
+                  <Text style={styles.guideRole}>
+                    {guide.ubicacion ? `Guía oficial · ${guide.ubicacion}` : 'Guía oficial TourLocal'}
+                  </Text>
                 </View>
                 <View style={styles.verifiedBadge}>
                   <Ionicons name="checkmark-circle" size={16} color="#10B981" />
