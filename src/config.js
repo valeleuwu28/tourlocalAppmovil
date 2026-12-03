@@ -3,19 +3,25 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 // Ejemplo de IP local para desarrollo mediante hotspot
 export const DEFAULT_LOCAL_IP = '172.18.28.183';
 export const DEFAULT_SERVER_URL = 'https://tourlocal.onrender.com';
-const PREVIOUS_DEFAULT_LOCAL_IP = '10.191.47.44';
+const LEGACY_LOCAL_IPS = new Set([
+  '10.191.47.44',
+  '172.18.28.183',
+  '192.168.0.37',
+]);
 
 let activeIp = DEFAULT_SERVER_URL;
 
-// Cargar IP personalizada persistente al iniciar
+// Cargar IP personalizada persistente al iniciar (migrando IPs locales antiguas a Render)
 const ipInitialization = AsyncStorage.getItem('CUSTOM_SERVER_IP')
-  .then((stored) => {
+  .then(async (stored) => {
     if (stored && stored.trim()) {
-      const savedIp = stored.trim();
-      activeIp =
-        savedIp === PREVIOUS_DEFAULT_LOCAL_IP
-          ? DEFAULT_SERVER_URL
-          : savedIp;
+      const savedIp = stored.trim().replace(/\/+$/, '');
+      if (LEGACY_LOCAL_IPS.has(savedIp)) {
+        activeIp = DEFAULT_SERVER_URL;
+        await AsyncStorage.removeItem('CUSTOM_SERVER_IP').catch(() => {});
+      } else {
+        activeIp = savedIp;
+      }
     }
   })
   .catch((error) => {
@@ -34,8 +40,11 @@ export function getCurrentIp() {
  */
 export async function setCustomIp(newIp) {
   if (!newIp) return;
-  const clean = newIp.trim().replace(/\/+$/, '');
+  let clean = newIp.trim().replace(/\/+$/, '');
   if (!clean) return;
+  if (/onrender\.com$/i.test(clean) && !/^https?:\/\//i.test(clean)) {
+    clean = `https://${clean}`;
+  }
   activeIp = clean;
   try {
     await AsyncStorage.setItem('CUSTOM_SERVER_IP', clean);
@@ -45,7 +54,7 @@ export async function setCustomIp(newIp) {
 }
 
 /**
- * Restablece la IP a la predeterminada
+ * Restablece la IP a la predeterminada (Render)
  */
 export async function resetToDefaultIp() {
   activeIp = DEFAULT_SERVER_URL;
@@ -61,7 +70,10 @@ export async function resetToDefaultIp() {
  */
 export function getApiBaseUrl() {
   if (/^https?:\/\//i.test(activeIp)) {
-    return activeIp;
+    return activeIp.replace(/\/+$/, '');
+  }
+  if (/\.onrender\.com/i.test(activeIp)) {
+    return `https://${activeIp.replace(/^https?:\/\//i, '').replace(/:\d+$/, '').replace(/\/+$/, '')}`;
   }
   const host = activeIp.replace(/:\d+$/, '');
   return `http://${host}:3000`;
@@ -70,6 +82,21 @@ export function getApiBaseUrl() {
 export async function getApiBaseUrlAsync() {
   await ipInitialization;
   return getApiBaseUrl();
+}
+
+/**
+ * Despierta el servidor en Render de forma silenciosa al abrir la app
+ */
+export async function wakeUpServer() {
+  try {
+    const baseUrl = await getApiBaseUrlAsync();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 75000);
+    await fetch(`${baseUrl}/api/health`, { signal: controller.signal });
+    clearTimeout(timer);
+  } catch {
+    // Silencioso: solo sirve para ir despertando la instancia de Render
+  }
 }
 
 export const API_URL = getApiBaseUrl();
@@ -82,5 +109,6 @@ export default {
   resetToDefaultIp,
   getApiBaseUrl,
   getApiBaseUrlAsync,
+  wakeUpServer,
   API_URL,
 };

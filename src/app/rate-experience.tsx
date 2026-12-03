@@ -10,7 +10,7 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { API_URL } from "../config";
+import { getApiBaseUrlAsync } from "../config";
 import { getSession } from "../utils/storage";
 
 export default function RateExperiencePage() {
@@ -65,8 +65,9 @@ export default function RateExperiencePage() {
         );
       }
 
+      const baseUrl = await getApiBaseUrlAsync();
       const response = await fetch(
-        `${API_URL}/api/calificaciones`,
+        `${baseUrl}/api/calificaciones`,
         {
           method: "POST",
           headers: {

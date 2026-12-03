@@ -46,11 +46,11 @@ export default function useApi(endpoint, options = {}) {
         setError(null);
       }
 
-      // Construir la URL completa con la IP dinámica resuelta
+      // Construir la URL completa con la IP dinámica resuelta (90s para cold-start de Render)
       timeoutId = setTimeout(() => {
         timedOut = true;
         controller.abort();
-      }, 15000);
+      }, 90000);
       const baseUrl = (await getApiBaseUrlAsync()) || API_URL;
       let url = endpoint.startsWith("http")
         ? endpoint

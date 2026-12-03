@@ -13,7 +13,7 @@ import {
     View,
 } from "react-native";
 import ReservationCard from "../../components/reservations/ReservationCard";
-import { API_URL } from "../../config";
+import { getApiBaseUrlAsync } from "../../config";
 import { colors } from "../../theme/colors";
 import { getSession } from "../../utils/storage";
 import { isTourPast } from "../../utils/dateUtils";
@@ -31,8 +31,9 @@ export default function HistoryScreen() {
       setError("");
       const { user, token } = await getSession();
       const userId = user?.id || "1";
+      const baseUrl = await getApiBaseUrlAsync();
 
-      const response = await fetch(`${API_URL}/api/reservas`, {
+      const response = await fetch(`${baseUrl}/api/reservas`, {
         headers: {
           "Content-Type": "application/json",
           "X-User-Id": String(userId),
@@ -90,9 +91,10 @@ export default function HistoryScreen() {
             try {
               const { user, token } = await getSession();
               const userId = user?.id || "1";
+              const baseUrl = await getApiBaseUrlAsync();
 
               const response = await fetch(
-                `${API_URL}/api/reservas/${reserva.id}`,
+                `${baseUrl}/api/reservas/${reserva.id}`,
                 {
                   method: "DELETE",
                   headers: {

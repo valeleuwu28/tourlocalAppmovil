@@ -1,10 +1,16 @@
+import { useEffect } from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import Button from "../components/common/Button";
+import { wakeUpServer } from "../config";
 import { colors } from "../theme/colors";
 
 export default function SplashScreen() {
   const router = useRouter();
+
+  useEffect(() => {
+    wakeUpServer();
+  }, []);
 
   return (
     <View style={styles.container}>

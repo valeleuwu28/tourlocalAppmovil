@@ -14,7 +14,7 @@ import {
 import Button from "../../components/common/Button";
 import DetailRow from "../../components/common/DetailRow";
 import HeaderBar from "../../components/common/HeaderBar";
-import { API_URL } from "../../config";
+import { getApiBaseUrlAsync } from "../../config";
 import useApi from "../../hooks/useApi";
 import { colors } from "../../theme/colors";
 import { getSession } from "../../utils/storage";
@@ -72,7 +72,8 @@ export default function ConfirmReservationScreen({ navigation, route }) {
 
     try {
       const userId = user?.id || "1";
-      const response = await fetch(`${API_URL}/api/reservas`, {
+      const baseUrl = await getApiBaseUrlAsync();
+      const response = await fetch(`${baseUrl}/api/reservas`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
