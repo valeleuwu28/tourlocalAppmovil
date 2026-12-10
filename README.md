@@ -1,6 +1,14 @@
 # TourLocal Móvil
 
-Aplicación móvil de TourLocal para explorar destinos turísticos, consultar información de guías locales, guardar lugares favoritos y gestionar reservas. Está desarrollada con React Native y Expo para la evaluación EC3 de Taller de Proyectos Interactivos (IMU-324), Universidad Católica Boliviana «San Pablo».
+Aplicación móvil de TourLocal para explorar destinos turísticos, consultar información de guías locales, guardar lugares favoritos y gestionar reservas. Está desarrollada con React Native y Expo para Taller de Proyectos Interactivos (IMU-324), Universidad Católica Boliviana «San Pablo».
+
+## Direcciones publicadas y versión
+
+- **Tag de APK definitiva:** `v1.0.0`
+- **API REST publicada (Render + PostgreSQL en Supabase):** https://tourlocal.onrender.com
+- **Health check de la API:** https://tourlocal.onrender.com/api/health
+- **Aplicación web publicada (Render):** https://tourlocal-1.onrender.com
+- **Repositorio web y registro de pruebas (`PRUEBAS.md`):** https://github.com/ValentinaBravoF/tourLocal
 
 ## ¿Por qué React Native y Expo?
 
@@ -45,13 +53,13 @@ También incluye edición de perfil y selección de foto, búsqueda y filtros de
 
 ### Configurar la conexión con la API
 
-En web, la aplicación usa `http://localhost:3000`. En Android o iOS usa una dirección local de la computadora. Si el teléfono no alcanza la API:
+En la APK definitiva (`v1.0.0`), la aplicación móvil apunta por defecto a la API publicada en Render (`https://tourlocal.onrender.com` mediante `DEFAULT_SERVER_URL` en `src/config.js`), lo que permite probar con datos móviles sin depender de una laptop encendida.
+
+Para desarrollo o pruebas locales contra otro servidor:
 
 1. Ejecuta `ipconfig` en Windows y encuentra la dirección IPv4 de la interfaz conectada a la misma red que el teléfono.
-2. En la pantalla **Explorar**, usa **Cambiar IP** e introduce esa dirección, sin `http://` ni el puerto. La aplicación guarda la configuración en el dispositivo.
-3. Verifica que el backend siga activo en el puerto `3000` y que el firewall permita la conexión.
-
-La IP predeterminada está pensada para el hotspot usado durante el desarrollo y puede no coincidir con la red de otra computadora.
+2. En la pantalla **Explorar**, usa el ícono de configuración para introducir una URL HTTPS de Render o esa dirección IP local. La aplicación guarda la configuración en el dispositivo (`AsyncStorage`).
+3. Si pruebas contra una API local, verifica que el backend siga activo en el puerto `3000` y que el firewall permita la conexión.
 
 ## Generar un APK de Android con EAS
 

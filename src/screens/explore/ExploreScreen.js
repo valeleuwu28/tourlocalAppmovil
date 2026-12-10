@@ -33,7 +33,7 @@ const CATEGORIES = [
 
 /**
  * Pantalla Principal ExploreScreen (Módulo Esther Daza)
- * Muestra el catálogo de destinos turísticos obtenidos en tiempo real de la API REST / SQLite.
+ * Muestra el catálogo de destinos turísticos obtenidos en tiempo real de la API REST (PostgreSQL en Supabase).
  * Incluye encabezado, buscador en vivo, filtros por categorías, estados de carga y error.
  */
 export default function ExploreScreen({ navigation }) {
