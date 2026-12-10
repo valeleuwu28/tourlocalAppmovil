@@ -79,7 +79,7 @@ El perfil `preview` de [eas.json](./eas.json) está configurado para generar un 
    ```
 
 3. Sigue las instrucciones de EAS si solicita configurar el proyecto o las credenciales de firma. La compilación se ejecuta en la nube; al finalizar, EAS proporciona un enlace para descargar el APK.
-4. Instala el APK en un teléfono Android. Para que la aplicación móvil se comunique con el backend, configura desde **Explorar → Cambiar IP** una dirección de API alcanzable desde ese teléfono.
+4. Instala el APK en un teléfono Android. Por defecto (`v1.0.0`), la aplicación ya se conecta a `https://tourlocal.onrender.com`; solo si deseas apuntar a otro servidor local puedes cambiarlo desde el ícono de configuración en **Explorar**.
 
 ## Recorrido sugerido para la demostración
 
